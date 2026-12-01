@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Le site publié = web/ + les deux feuilles du design system, copiées ici (une seule source).
       - name: Assemblage du site
@@ -67,7 +67,7 @@ jobs:
           args: --offline --no-progress '_site/**/*.html'
           fail: true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: site
           path: _site/
@@ -83,13 +83,13 @@ jobs:
       cancel-in-progress: false
 
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: site
           path: _site
 
       # Même jeton que la publication du récap par le serveur : écriture sur le dépôt de pages.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ${{ env.PAGES_REPOSITORY }}
           token: ${{ secrets.ENBREF_GITHUB_TOKEN }}
