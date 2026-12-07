@@ -13,11 +13,6 @@ Tu ouvres la pull request d'une feature terminée
 **Tu ne lances pas les tests.** C'est la CI qui fait foi. Tu **lis** son état après création
 (`gh pr checks`), tu ne le produis pas.
 
-⚠️ **Les workflows n'existent pas encore** : `build-server.yml`, `release-server.yml` et
-`e2e-recap-publication.yml` sont référencés par `docs/deployment.md` et `server/enbref.server.slnx`
-mais ne sont pas dans `.github/workflows/`. Tant que c'est le cas, `gh pr checks` ne renverra rien :
-dis-le dans ton rapport plutôt que de conclure que la CI est verte.
-
 **Tu n'appliques aucun correctif.** Si une review a déjà été faite sur cette branche, ses findings
 sont rapportés dans la PR, jamais corrigés à la volée. C'est l'utilisateur qui arbitre.
 
@@ -26,11 +21,11 @@ sont rapportés dans la PR, jamais corrigés à la volée. C'est l'utilisateur q
 ### 1. Cadrage
 
 - Vérifie que la branche courante n'est pas `main`. Si c'est le cas, arrête-toi et dis-le.
-- `git fetch origin main` puis établis le périmètre : `git diff --name-only origin/main...HEAD`,
-  `git diff --stat origin/main...HEAD`, `git log --oneline origin/main..HEAD`.
-- Vérifie qu'il n'existe pas déjà une PR ouverte pour cette branche (`gh pr view`). Si oui, propose
-  de la mettre à jour plutôt que d'en créer une seconde.
-- S'il reste des changements non commités, signale-le et demande quoi en faire avant de continuer.
+- En **un seul appel Bash** :
+  `git branch --show-current; git status --short; git fetch -q origin main; git log --oneline origin/main..HEAD; git diff --stat origin/main...HEAD; gh pr view --json url 2>&1`
+- Branche `main`, changements non commités, ou PR déjà ouverte : arrête-toi et dis-le.
+- Travaille à partir du `--stat` et du log. N'ouvre le diff d'un fichier (`git diff origin/main...HEAD -- <fichier>`)
+  que si le niveau de risque en dépend. Ne lis pas les fichiers sources en entier.
 
 ### 2. Niveau de risque
 
@@ -68,12 +63,10 @@ Validé par la CI. Localement : tests via l'image docker locale.
 
 Puis :
 
-1. Pousse la branche si nécessaire (`git push -u origin <branche>`).
-2. Crée la PR vers `main` avec un titre court et factuel, en français, sans préfixe de type.
-3. Applique le label de risque. Le label peut ne pas exister : crée-le au besoin
-   (`gh label create risk:high --color d73a4a` / `risk:medium --color fbca04` /
-   `risk:low --color 0e8a16`), et si la création échoue, poursuis sans le label en le signalant.
-4. Lis l'état de la CI (`gh pr checks`) et rapporte-le. Ne boucle pas en attente : donne l'état à
+1. En un seul appel : `git push -u origin <branche>` puis
+   `gh pr create --base main --title "…" --body-file <fichier> --label risk:<niveau>`.
+   Titre court et factuel, en français, sans préfixe de type.
+2. Lis l'état de la CI une seule fois (`gh pr checks`). Ne boucle pas en attente : donne l'état à
    l'instant T et l'URL de la PR.
 
 ### 4. Rapport final

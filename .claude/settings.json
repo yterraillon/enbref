@@ -1,5 +1,8 @@
 {
   "enabledPlugins": {
     "dotnet-test@dotnet-agent-skills": true
+  },
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   }
 }
